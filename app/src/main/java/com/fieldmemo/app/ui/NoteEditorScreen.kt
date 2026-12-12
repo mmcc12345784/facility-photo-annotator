@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.exifinterface.media.ExifInterface
 import com.fieldmemo.app.data.Note
@@ -368,7 +369,7 @@ fun NoteEditorScreen(
                     ) {
                         drawImage(
                             originalBitmap.asImageBitmap(),
-                            dstSize = androidx.compose.ui.geometry.Size(size.width, size.height)
+                            dstSize = IntSize(size.width.toInt(), size.height.toInt())
                         )
                         strokes.forEach { stroke ->
                             if (stroke.points.size == 1) {
