@@ -1,0 +1,36 @@
+name: Google Maven connectivity
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: google-maven-connectivity
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check Google Maven availability
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request Android Gradle Plugin metadata
+        shell: bash
+        run: |
+          url='https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/8.7.3/gradle-8.7.3.pom'
+          for attempt in 1 2 3; do
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 --output /dev/null --write-out 'HTTP %{http_code}\n' "$url"; then
+              echo 'Google Maven is reachable from this GitHub Actions runner.'
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Attempt $attempt failed; retrying in 10 seconds."
+              sleep 10
+            fi
+          done
+          echo 'Google Maven remained unreachable after three attempts.' >&2
+          exit 1
